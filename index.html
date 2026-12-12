@@ -608,7 +608,7 @@ function renderTower(){
     <div class="grid">${btn("water")}${btn("chem")}${btn("dip")}${btn("chk")}</div>
     <button class="logbtn" id="pdfs" style="width:100%;margin-top:10px"><b>📄 Log PDFs</b><span class="d">Preview or download this tower's logs</span></button>`;
   $("#pdfs").onclick = renderPdfs;
-  document.querySelectorAll(".logbtn").forEach(el=>el.onclick=()=>({water:formWater,chem:formChem,dip:formDip,chk:formChk})[el.dataset.k]());
+  document.querySelectorAll(".logbtn[data-k]").forEach(el=>el.onclick=()=>({water:formWater,chem:formChem,dip:formDip,chk:formChk})[el.dataset.k]());
   document.querySelectorAll("[data-read]").forEach(el=>el.onclick=()=>formDipRead(pending.find(p=>p.id===el.dataset.read)));
 }
 
