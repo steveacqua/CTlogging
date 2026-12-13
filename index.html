@@ -455,6 +455,11 @@ label{display:block;font-size:13px;font-weight:600;color:#555b6e;margin:12px 0 5
 .pages{margin-top:12px;border:1px solid #e1e4ec;border-radius:8px;background:#e9ebf0;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .pages canvas{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);max-width:100%}
 button.ghost.ctlfill{width:100%;margin:10px 0 8px;border:2px solid #0b5394;border-radius:9px;padding:10px;font-weight:600;background:#fff}
+#res button.hi{color:#8b0000;border-color:#8b0000;font-weight:700}
+#res button.hi.sel{background:#8b0000;color:#fff;border-color:#8b0000}
+.pendbox{background:#fff7e6;border:1px solid #f3d7b0;border-radius:10px;padding:10px 12px;margin-top:8px}
+.pendrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.pendrow .primary{margin:0;width:auto;padding:9px 14px;white-space:nowrap}
 .viewpdf{background:#eef3fa;border:1px solid #c9d6ea;color:#0b5394;border-radius:9px;padding:9px;font-size:14px;font-weight:600}
 .logbtn.ok{border-color:#00c875}.logbtn.soon{border-color:#fdab3d}.logbtn.late{border-color:#e2445c}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -709,7 +714,7 @@ function formChem(){
     <div><label>Usage (in)</label><input class="u" inputmode="decimal"></div></div>
     <div class="chk"><input type="checkbox" class="r" id="r${i}"><label for="r${i}" style="margin:0;font-size:15px;font-weight:400;color:inherit">Refilled</label></div></div>`;
   const draw = () => {
-    $("#chems").innerHTML = list.map(block).join("") || `<p class="muted">No chemicals set for this tower. Add one below, or set “Chemicals In Use” on the Registry.</p>`;
+    $("#chems").innerHTML = list.map(block).join("") || `<p class="muted">No chemicals set for this tower. Set “Chemicals In Use” on the tower's Registry row (Tower Dashboard → Registry fields).</p>`;
     document.querySelectorAll(".chem").forEach(el=>{
       const h=el.querySelector(".h"), u=el.querySelector(".u"), r=el.querySelector(".r");
       const calc=()=>{ if(u.dataset.touched) return; const pv=Number(h.dataset.prev), hv=Number(h.value);
@@ -718,7 +723,6 @@ function formChem(){
     });
   };
   shell(B.chem.label, `${dtFields()}<div id="chems"></div>
-    <div class="row2" style="margin-top:10px"><input id="newc" placeholder="Add another chemical"><button class="ghost" id="addc" style="text-align:left">+ Add</button></div>
     ${tail()}`, async () => {
       const d=val("d"), t=val("t"); if(!d||!t) throw new Error("Date and time are required");
       const ini = needInitials(), com = val("com");
@@ -735,25 +739,30 @@ function formChem(){
       return `Chemical entry saved (${rows.length}) · filing PDF…`;
     });
   draw();
-  $("#addc").onclick = () => { const v=val("newc"); if(!v) return; list.push(v); $("#newc").value=""; draw(); };
 }
 
 function formDip(){
   const lastLoc = last.dip[0] ? cv(last.dip[0],B.dip.loc) : "Basin";
-  shell(B.dip.label+" · sample", `${dtFields("Sampling date","Sampling time")}
+  const pending = last.dip.filter(i=>!cv(i,B.dip.rdate));
+  shell(B.dip.label, `${pending.length ? `<div class="pendbox"><b>Waiting to be read</b>
+      ${pending.map(p=>`<div class="pendrow"><span>Sampled ${esc(cv(p,B.dip.date))} ${esc(cv(p,B.dip.time))} · ${esc(cv(p,B.dip.loc))}</span>
+        <button class="primary" data-read2="${p.id}">Record reading</button></div>`).join("")}</div>
+      <h4 style="margin:16px 0 4px">New sample</h4>` : `<p class="muted" style="margin:8px 0 0">Step 1: record the sample now. Step 2: when the slide is read (usually 48 hours later), open 🧫 Dipslide Testing again and tap <b>Record reading</b> to enter the result.</p>`}
+    ${dtFields("Sampling date","Sampling time")}
     <label>Location</label><input id="loc" value="${esc(lastLoc||"Basin")}">
-    ${tail()}<p class="muted">Record the reading later from this tower's screen.</p>`, async () => {
+    ${tail()}<p class="muted">After saving, the sample shows under “Waiting to be read” here and on the tower screen until you record its result.</p>`, async () => {
       const d=val("d"), t=val("t"); if(!d||!t) throw new Error("Sampling date and time are required");
       await createItem(B.dip, `${cur.code} · ${d} ${t}`, d, clean({[B.dip.time]:hourVal(t), [B.dip.loc]:val("loc"), [B.dip.ini]:needInitials(), [B.dip.com]:val("com")}));
-      return `Dipslide sample saved`;
+      return `Dipslide sample saved · record the reading when it's ready`;
     }, "Save sample");
+  document.querySelectorAll("[data-read2]").forEach(el=>el.onclick=()=>formDipRead(pending.find(p=>p.id===el.dataset.read2)));
 }
 
 function formDipRead(item){
   let res = "";
   shell("🧫 Dipslide reading", `<p class="muted" style="margin-top:8px">Sampled ${esc(cv(item,B.dip.date))} ${esc(cv(item,B.dip.time))} · ${esc(cv(item,B.dip.loc))}</p>
     ${dtFields("Reading date","Reading time",true,"r")}
-    <label>Result (CFU/mL)</label><div class="chips" id="res">${RESULTS.map(r=>`<button data-v="${r}">${r.replace("^","<sup>").replace(/(\d|\+)$/,"$1</sup>")}</button>`).join("")}</div>
+    <label>Result (CFU/mL)</label><div class="chips" id="res">${RESULTS.map(r=>`<button data-v="${r}" class="${/^10\^[456]/.test(r)?"hi":""}">${r.replace("^","<sup>").replace(/(\d|\+)$/,"$1</sup>")}</button>`).join("")}</div>
     <label>Comments <span class="hint">(added to the sample's comments)</span></label><textarea id="com"></textarea>`, async () => {
       const d=val("rd"), t=val("rt"); if(!d||!t) throw new Error("Reading date and time are required"); if(!res) throw new Error("Pick a result");
       const prevCom = cv(item,B.dip.com) || ""; const add = val("com");
@@ -820,7 +829,9 @@ async function buildPdf(k, year, itemIds, T=cur){
     body = rows.map(i=>[mdY(cv(i,b.date)), h24(cv(i,b.time)), cv(i,b.cond), cv(i,b.ph), cv(i,b.temp), cv(i,b.orp), cv(i,b.fcl), cv(i,b.ini), cv(i,b.com)]);
     colStyles = {8:{cellWidth:"auto", halign:"left"}};
   } else if (k==="chem"){
-    const chems = []; rows.forEach(i=>{ const c=cv(i,b.chem); if(c && !chems.includes(c)) chems.push(c); });
+    // Column order: the tower's "Chemicals In Use" order on the Registry, then any other chemical found in the readings
+    const chems = (T.chems||[]).filter(c => rows.some(i => cv(i,b.chem) === c));
+    rows.forEach(i=>{ const c=cv(i,b.chem); if(c && !chems.includes(c)) chems.push(c); });
     const groups = new Map(); rows.forEach(i=>{ const key = cv(i,b.date)+"|"+cv(i,b.time); if(!groups.has(key)) groups.set(key, []); groups.get(key).push(i); });
     head = [[{content:"Date",rowSpan:2},{content:"Time",rowSpan:2}, ...chems.map(c=>({content:c,colSpan:2})), {content:"Initials",rowSpan:2},{content:"Comments",rowSpan:2}],
             chems.flatMap(()=>["Tank Height\n(in)","Usage\n(in)"])];
@@ -860,7 +871,7 @@ async function buildPdf(k, year, itemIds, T=cur){
     styles:{fontSize:8.5, cellPadding:3, halign:"center", valign:"middle", lineColor:[200,204,214], lineWidth:0.5, textColor:30},
     headStyles:{fillColor:[11,83,148], textColor:255, fontStyle:"bold", fontSize:8},
     alternateRowStyles:{fillColor:[244,246,250]}, columnStyles: colStyles,
-    didParseCell: (c) => { if (c.section==="body" && (c.cell.raw==="No" || /^10\^(4|5|6)/.test(c.cell.raw))) { c.cell.styles.textColor=[200,30,50]; c.cell.styles.fontStyle="bold"; } },
+    didParseCell: (c) => { if (c.section==="body" && (c.cell.raw==="No" || /^10\^(4|5|6)/.test(c.cell.raw))) { c.cell.styles.textColor=[139,0,0]; c.cell.styles.fontStyle="bold"; } },
     didDrawPage: header
   });
   if (!body.length){ doc.setFontSize(11); doc.setTextColor(120); doc.text(`No entries for ${year}.`, M, 130); }
