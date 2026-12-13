@@ -991,7 +991,7 @@ async function fileEntryPdf(k, itemIds, T){
     const name = `${date}-${T.code}-${type}`;
     const vals = {
       [DOCS.tower]:{item_ids:[Number(T.id)]}, [DOCS.code]:T.code, [DOCS.type]:{labels:[type]}, [DOCS.date]:{date},
-      [DOCS.freq]:{labels:[DOCS.freqs[k]]}, [DOCS.desc]:`Created by ${DOCS.marker}`, [DOCS.audit]:{label:"Audited"},
+      [DOCS.freq]:{labels:[DOCS.freqs[k]]}, [DOCS.desc]:`Created by ${DOCS.marker} · log ${itemIds.join(",")}`, [DOCS.audit]:{label:"Audited"},
       ...(T.folder ? {[DOCS.folder]: `${T.folder}/${year}/${await folderName(k, T)}`} : {})
     };
     const g = await docGroup(year);
