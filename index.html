@@ -808,11 +808,12 @@ const byEntry = (k) => (a,b) => cv(a,B[k].date).localeCompare(cv(b,B[k].date))
   || (B[k].time ? timeMins(cv(a,B[k].time)) - timeMins(cv(b,B[k].time)) : 0)
   || (Number(a.id) - Number(b.id));
 
-/* itemIds: build the PDF for just these rows (one saved entry); otherwise the whole year */
+/* The whole year's log. itemIds (rows just saved): use the year those rows fall in. */
 async function buildPdf(k, year, itemIds, T=cur){
   const b = B[k]; const ids = Object.values(b).filter(v=>typeof v==="string" && /_/.test(v)); if (k==="chk") ids.push(...b.items.map(x=>x[0]));
-  const rows = (await fetchAll(b, ids, T)).filter(i=> itemIds ? itemIds.includes(String(i.id)) : cv(i,b.date).startsWith(year)).sort(byEntry(k));
-  if (itemIds){ if (!rows.length) throw new Error("The new entry wasn't found yet"); year = cv(rows[0],b.date).slice(0,4); }
+  const all = await fetchAll(b, ids, T);
+  if (itemIds){ const mine = all.find(i => itemIds.includes(String(i.id))); if (!mine) throw new Error("The new entry wasn't found yet"); year = cv(mine,b.date).slice(0,4); }
+  const rows = all.filter(i => cv(i,b.date).startsWith(year)).sort(byEntry(k));
   let head, body, colStyles = {};
   if (k==="water"){
     head = [["Date","Time","Conductivity\n(uS/cm)","pH","Temp\n(°F)","ORP\n(mV)","Free Cl\n(ppm)","Initials","Comments"]];
@@ -868,7 +869,7 @@ async function buildPdf(k, year, itemIds, T=cur){
   for (let p=1;p<=n;p++){ doc.setPage(p); doc.setFontSize(8); doc.setTextColor(120);
     doc.text(`Page ${p} of ${n}`, W-M, doc.internal.pageSize.getHeight()-18, {align:"right"}); }
   const lastDate = rows.length ? cv(rows[rows.length-1], b.date) : today();
-  const name = itemIds ? `${lastDate}-${T.code}-${DOCS.types[k]}.pdf` : `${year}-${T.code}-${PDF[k].file}.pdf`;
+  const name = itemIds ? `${lastDate}-${T.code}-${DOCS.types[k]}.pdf` : `${lastDate}-${T.code}-${PDF[k].file}.pdf`;
   return {blob: doc.output("blob"), name, count: body.length, date: lastDate};
 }
 
@@ -970,7 +971,7 @@ async function attachFile(itemId, blob, name){
   if (!r.ok) throw new Error(r.error || "Couldn't attach the PDF");
   return "make";
 }
-/* Build the PDF for one entry, create its Compliance Documents row (Audited) and attach the PDF.
+/* After a save: build that year's full log, create a Compliance Documents row (Audited) dated the latest reading, and attach the PDF.
    The save-to-Dropbox scenario then files it in the tower's folder. */
 async function fileEntryPdf(k, itemIds, T){
   {
