@@ -452,6 +452,9 @@ label{display:block;font-size:13px;font-weight:600;color:#555b6e;margin:12px 0 5
 .logbtn .d{font-size:13px;color:#6b7184}
 .cat{display:flex;flex-direction:column;gap:6px}
 .cat .logbtn{flex:1}
+.pages{margin-top:12px;border:1px solid #e1e4ec;border-radius:8px;background:#e9ebf0;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.pages canvas{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);max-width:100%}
+button.ghost.ctlfill{width:100%;margin:10px 0 8px;border:2px solid #0b5394;border-radius:9px;padding:10px;font-weight:600;background:#fff}
 .viewpdf{background:#eef3fa;border:1px solid #c9d6ea;color:#0b5394;border-radius:9px;padding:9px;font-size:14px;font-weight:600}
 .logbtn.ok{border-color:#00c875}.logbtn.soon{border-color:#fdab3d}.logbtn.late{border-color:#e2445c}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -484,15 +487,15 @@ h2{font-size:17px;margin:4px 0 10px}
 const API_VERSION = "2026-10";
 const monday = window.mondaySdk(); monday.setApiVersion(API_VERSION);
 const REG = 18408886969;
-const RC = {code:"text_mm9rq461", site:"text_mm9rpff1", season:"color_mm9r226q", chems:"dropdown_mm9rpatf", sys:"text_mm9rxfs", sysid:"text_mm9ryg8q", equip:"text_mm9r4j9b", addr:"location_mm2ex7fs", resp:"text_mm9r1efs", folder:"text_mm9ry7dm"};
+const RC = {code:"text_mm9rq461", site:"text_mm9rpff1", season:"color_mm9r226q", chems:"dropdown_mm9rpatf", sys:"text_mm9rxfs", sysid:"text_mm9ryg8q", equip:"text_mm9r4j9b", addr:"location_mm2ex7fs", resp:"text_mm9r1efs", folder:"text_mm9ry7dm", serial:"text_mma0v80b"};
 const B = {
-  water:{id:18442848905, label:"💧 Water Quality Parameters", days:2, rel:"board_relation_mm9rmv39", code:"text_mm9r86s0", entry:"numeric_mm9rje01", date:"date_mm9rsvfy", time:"hour_mm9r2tff",
+  water:{id:18442848905, label:"💧 Water Quality Parameters", days:2, rel:"board_relation_mm9rmv39", code:"text_mm9r86s0", date:"date_mm9rsvfy", time:"hour_mm9r2tff",
     cond:"numeric_mm9rdj5z", ph:"numeric_mm9rvzvw", temp:"numeric_mm9rdky7", orp:"numeric_mm9ra486", fcl:"text_mm9rqfd8", ini:"text_mm9r5y34", com:"text_mm9rr4hw"},
-  chem:{id:18442848907, label:"🧪 Chemicals Usage", days:7, rel:"board_relation_mm9rebhy", code:"text_mm9r6fgy", entry:"numeric_mm9r799", date:"date_mm9rvtev", time:"hour_mm9rapkm",
+  chem:{id:18442848907, label:"🧪 Chemicals Usage", days:7, rel:"board_relation_mm9rebhy", code:"text_mm9r6fgy", date:"date_mm9rvtev", time:"hour_mm9rapkm",
     chem:"text_mm9r9spc", height:"numeric_mm9rgeza", usage:"numeric_mm9rgy53", refill:"boolean_mm9r9wbh", ini:"text_mm9ryh3x", com:"text_mm9r1br"},
-  dip:{id:18442848906, label:"🧫 Dipslide Testing", days:7, rel:"board_relation_mm9rrv7e", code:"text_mm9rf94t", entry:"numeric_mm9rs98y", date:"date_mm9rbvzh", time:"hour_mm9rqe29",
+  dip:{id:18442848906, label:"🧫 Dipslide Testing", days:7, rel:"board_relation_mm9rrv7e", code:"text_mm9rf94t", date:"date_mm9rbvzh", time:"hour_mm9rqe29",
     loc:"text_mm9rj0bz", rdate:"date_mm9r400a", rtime:"hour_mm9rggb", ini:"text_mm9rr5ps", com:"text_mm9r9v4g", result:"color_mm9rrqbf"},
-  chk:{id:18442848918, label:"✅ Routine Monitoring", days:7, rel:"board_relation_mm9rvws3", code:"text_mm9rnjqj", entry:"numeric_mm9r90vm", date:"date_mm9rcdv",
+  chk:{id:18442848918, label:"✅ Routine Monitoring", days:7, rel:"board_relation_mm9rvws3", code:"text_mm9rnjqj", date:"date_mm9rcdv",
     ini:"text_mm9rpj67", com:"text_mm9rgfyv",
     items:[["color_mm9rzvq0","Wetted surfaces clean"],["color_mm9rb6wp","Tower basins clean"],["color_mm9r7jnd","Drift eliminators clean"],
            ["color_mm9ryd1w","Dosing & control equipment sufficient"],["color_mm9rh18r","Chemical storage & delivery sufficient"],["color_mm9r6bmk","Bleed-off sufficient"]]}
@@ -538,7 +541,7 @@ async function init(){
     const saved = store.get("techInitials");
     me.initials = saved || (myName||"").split(/\s+/).map(w=>w[0]||"").join("").toUpperCase();
     towers = d.boards[0].items_page.items.map(i=>({id:i.id, name:i.name, code:cv(i,RC.code), site:cv(i,RC.site), season:cv(i,RC.season),
-      chems:cv(i,RC.chems).split(",").map(s=>s.trim()).filter(Boolean), sys:cv(i,RC.sys), sysid:cv(i,RC.sysid), equip:cv(i,RC.equip), addr:cv(i,RC.addr), resp:cv(i,RC.resp), folder:cv(i,RC.folder).replace(/\/+$/,"")}));
+      chems:cv(i,RC.chems).split(",").map(s=>s.trim()).filter(Boolean), sys:cv(i,RC.sys), sysid:cv(i,RC.sysid), equip:cv(i,RC.equip), addr:cv(i,RC.addr), resp:cv(i,RC.resp), serial:cv(i,RC.serial).trim(), folder:cv(i,RC.folder).replace(/\/+$/,"")}));
     towers.sort((a,b)=>(isOn(b)-isOn(a))||a.name.localeCompare(b.name));
     $("#ini").textContent = me.initials;
     const lastT = store.get("techLastTower"); const t = towers.find(x=>x.id===lastT);
@@ -579,16 +582,19 @@ async function openTower(id){
   catch(e){ $("#app").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
 }
 
+/* Newest first: by date, then time, then most recently created */
+const newestFirst = (k) => (a,b) => cv(b,B[k].date).localeCompare(cv(a,B[k].date))
+  || (B[k].time ? timeMins(cv(b,B[k].time)) - timeMins(cv(a,B[k].time)) : 0) || (Number(b.id) - Number(a.id));
 async function loadLast(){
-  const rule = (b) => `query_params:{rules:[{column_id:"${b.rel}",compare_value:[${cur.id}],operator:any_of}], order_by:[{column_id:"${b.entry}",direction:desc}]}`;
+  const rule = (b) => `query_params:{rules:[{column_id:"${b.rel}",compare_value:[${cur.id}],operator:any_of}], order_by:[{column_id:"${b.date}",direction:desc}]}`;
   const part = (alias,b,lim,cols) => `${alias}: boards(ids:[${b.id}]){ items_page(limit:${lim}, ${rule(b)}){ items{ id name column_values(ids:${JSON.stringify(cols)}){id text} } } }`;
   const d = await gql(`query{
-    ${part("water",B.water,1,[B.water.entry,B.water.date,B.water.time,B.water.cond,B.water.ph,B.water.temp,B.water.orp,B.water.fcl])}
-    ${part("chem",B.chem,12,[B.chem.entry,B.chem.date,B.chem.chem,B.chem.height])}
-    ${part("dip",B.dip,6,[B.dip.entry,B.dip.date,B.dip.time,B.dip.loc,B.dip.rdate,B.dip.result])}
-    ${part("chk",B.chk,1,[B.chk.entry,B.chk.date])}
+    ${part("water",B.water,10,[B.water.date,B.water.time,B.water.cond,B.water.ph,B.water.temp,B.water.orp,B.water.fcl])}
+    ${part("chem",B.chem,30,[B.chem.date,B.chem.time,B.chem.chem,B.chem.height])}
+    ${part("dip",B.dip,15,[B.dip.date,B.dip.time,B.dip.loc,B.dip.rdate,B.dip.result])}
+    ${part("chk",B.chk,5,[B.chk.date])}
   }`);
-  for (const k of ["water","chem","dip","chk"]) last[k] = d[k][0].items_page.items;
+  for (const k of ["water","chem","dip","chk"]) last[k] = d[k][0].items_page.items.slice().sort(newestFirst(k));
 }
 
 function age(dateStr){ if(!dateStr) return null; return Math.floor((new Date(today()) - new Date(dateStr))/86400000); }
@@ -615,8 +621,8 @@ function renderTower(){
   document.querySelectorAll("[data-read]").forEach(el=>el.onclick=()=>formDipRead(pending.find(p=>p.id===el.dataset.read)));
 }
 
-const dtFields = (dl="Date", tl="Time", withTime=true, pfx="") => `<div class="${withTime?"row2":""}"><div><label>${dl}</label><input type="date" id="${pfx}d" value="${today()}"></div>
-  ${withTime?`<div><label>${tl}</label><input type="time" id="${pfx}t" value="${nowT()}"></div>`:""}</div>`;
+const dtFields = (dl="Date", tl="Time", withTime=true, pfx="", lastD="", lastT="") => `<div class="${withTime?"row2":""}"><div><label>${dl} ${lastD?`<span class="hint">last ${esc(lastD)}</span>`:""}</label><input type="date" id="${pfx}d" value="${today()}"></div>
+  ${withTime?`<div><label>${tl} ${lastT?`<span class="hint">last ${esc(lastT)}</span>`:""}</label><input type="time" id="${pfx}t" value="${nowT()}"></div>`:""}</div>`;
 const tail = (lbl="Comments") => `<label>Initials</label><input id="ini_f" value="${esc(me.initials)}" maxlength="5"><label>${lbl}</label><textarea id="com"></textarea>`;
 function shell(title, inner, onSave, btnText="Save entry"){
   setHeader(title, renderTower);
@@ -633,10 +639,6 @@ const num = (id, name) => { const v=val(id); if(v==="") return ""; if(isNaN(Numb
 const hourVal = t => { const [h,m]=t.split(":").map(Number); return {hour:h, minute:m}; };
 function needInitials(){ const v=val("ini_f").toUpperCase(); if(!v) throw new Error("Enter your initials"); if(v!==me.initials){me.initials=v;store.set("techInitials",v);$("#ini").textContent=v;} return v; }
 
-async function nextEntry(b){
-  const d = await gql(`query{ boards(ids:[${b.id}]){ items_page(limit:1, query_params:{rules:[{column_id:"${b.rel}",compare_value:[${cur.id}],operator:any_of}], order_by:[{column_id:"${b.entry}",direction:desc}]}){ items{ column_values(ids:["${b.entry}"]){text} } } } }`);
-  const it = d.boards[0].items_page.items[0]; return (it ? Number(it.column_values[0].text)||0 : 0) + 1;
-}
 const groupCache = {};
 async function groupFor(b, date){
   const yr = date.slice(0,4); const key=b.id+":"+yr; if (groupCache[key]) return groupCache[key];
@@ -648,15 +650,17 @@ async function groupFor(b, date){
 async function createItem(b, name, date, cols){
   const g = await groupFor(b, date);
   const base = {[b.rel]:{item_ids:[Number(cur.id)]}, [b.code]:cur.code, [b.date]:{date}};
-  await gql(`mutation($b:ID!,$g:String!,$n:String!,$v:JSON!){ create_item(board_id:$b, group_id:$g, item_name:$n, column_values:$v){id} }`,
+  const r = await gql(`mutation($b:ID!,$g:String!,$n:String!,$v:JSON!){ create_item(board_id:$b, group_id:$g, item_name:$n, column_values:$v){id} }`,
     {b:String(b.id), g, n:name, v:JSON.stringify({...base, ...cols})});
+  return String(r.create_item.id);
 }
 const clean = o => Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==""&&v!==undefined&&v!==null));
 
 function formWater(){
   const L = last.water[0]; const p = id => L ? esc(cv(L,id)) : "";
   const f = (id,lbl,col,mode="decimal") => `<div><label>${lbl} ${L&&cv(L,col)?`<span class="hint">last ${p(col)}</span>`:""}</label><input id="${id}" inputmode="${mode}"></div>`;
-  shell(B.water.label, `${dtFields()}
+  shell(B.water.label, `${dtFields("Date","Time",true,"", L?cv(L,B.water.date):"", L?cv(L,B.water.time):"")}
+    ${cur.serial ? `<button class="ghost ctlfill" id="ctl">📟 Fill from controller report</button><div class="muted" id="ctlmsg" style="font-size:13px;margin:-4px 0 6px"></div>` : ""}
     <div class="row2">${f("cond","Conductivity µS/cm",B.water.cond,"numeric")}${f("ph","pH",B.water.ph)}</div>
     <div class="row2">${f("temp","Temp °F",B.water.temp)}${f("orp","ORP mV",B.water.orp,"numeric")}</div>
     <label>Free chlorine ${L&&cv(L,B.water.fcl)?`<span class="hint">last ${p(B.water.fcl)}</span>`:""}</label><input id="fcl">
@@ -665,11 +669,36 @@ function formWater(){
       const cols = clean({[B.water.cond]:num("cond","Conductivity"), [B.water.ph]:num("ph","pH"), [B.water.temp]:num("temp","Temp"), [B.water.orp]:num("orp","ORP"),
         [B.water.fcl]:val("fcl"), [B.water.ini]:needInitials(), [B.water.com]:val("com")});
       if (![B.water.cond,B.water.ph,B.water.temp,B.water.orp,B.water.fcl].some(k=>k in cols)) throw new Error("Enter at least one reading");
-      const n = await nextEntry(B.water);
-      await createItem(B.water, `${cur.code} · ${d} ${t}`, d, {...cols, [B.water.entry]:String(n), [B.water.time]:hourVal(t)});
-      fileInBackground("water", n);
-      return `Water reading #${n} saved · filing PDF…`;
+      const id = await createItem(B.water, `${cur.code} · ${d} ${t}`, d, {...cols, [B.water.time]:hourVal(t)});
+      fileInBackground("water", [id]);
+      return `Water reading saved · filing PDF…`;
     });
+  if ($("#ctl")) $("#ctl").onclick = fillFromController;
+}
+
+/* 📟 Controller Readings board: fill the water form from the controller's emailed report for the chosen date */
+const CTL = { board: 18442965287, serial:"text_mm9sx7dc", time:"date_mm9swrhn", cond:"numeric_mm9s6wfy", temp:"numeric_mm9srt6y", ph:"numeric_mm9sb1a0", orp:"numeric_mm9s8y4a", all:"long_text_mm9sgavy" };
+async function fillFromController(){
+  const btn = $("#ctl"), msg = $("#ctlmsg"), d = val("d"), t = val("t") || "12:00";
+  if (!d){ msg.textContent = "Pick a date first."; return; }
+  btn.disabled = true; msg.textContent = "Looking for the controller report…";
+  try{
+    const q = await gql(`query($v:CompareValue!){ boards(ids:[${CTL.board}]){ items_page(limit:500, query_params:{rules:[{column_id:"${CTL.serial}", compare_value:$v, operator:any_of}], order_by:[{column_id:"${CTL.time}", direction:desc}]}){
+      items{ id column_values(ids:${JSON.stringify([CTL.time,CTL.cond,CTL.temp,CTL.ph,CTL.orp,CTL.all])}){ id text } } } } }`, { v: [cur.serial] });
+    const items = (q.boards[0]?.items_page?.items || []).filter(i => cv(i, CTL.time).startsWith(d));
+    if (!items.length){ msg.textContent = `No controller report for ${d}.`; return; }
+    const mins = s => { const m = String(s).match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 0; };
+    const want = mins(t);
+    const r = items.slice().sort((a,b) => Math.abs(mins(cv(a,CTL.time).slice(11)) - want) - Math.abs(mins(cv(b,CTL.time).slice(11)) - want))[0];
+    const fclM = cv(r, CTL.all).match(/Free\s*Cl[^:]*:\s*(-?[\d.]+)/i);
+    const put = (id, v) => { if (v !== "" && v != null) $("#"+id).value = v; };
+    put("cond", cv(r,CTL.cond)); put("ph", cv(r,CTL.ph)); put("temp", cv(r,CTL.temp)); put("orp", cv(r,CTL.orp));
+    if (fclM) put("fcl", String(Math.max(0, parseFloat(fclM[1]))));
+    const rt = cv(r, CTL.time).slice(11, 16); if (rt) $("#t").value = rt;
+    if (!$("#com").value.trim()) $("#com").value = `Readings from controller report ${cv(r, CTL.time)}`;
+    msg.textContent = `Filled from the ${cv(r, CTL.time)} report${items.length > 1 ? ` (${items.length} reports that day; closest to your time)` : ""}. Check before saving.`;
+  }catch(e){ msg.textContent = "Couldn't read the controller report: " + e.message; }
+  finally{ btn.disabled = false; }
 }
 
 function formChem(){
@@ -699,11 +728,11 @@ function formChem(){
         return {c,h,u,r};
       }).filter(x=>x.h!==""||x.u!==""||x.r);
       if (!rows.length) throw new Error("Enter a tank height for at least one chemical");
-      const n = await nextEntry(B.chem);
-      for (const x of rows) await createItem(B.chem, `${cur.code} · ${d} · ${x.c}`, d, clean({[B.chem.entry]:String(n), [B.chem.time]:hourVal(t), [B.chem.chem]:x.c,
-        [B.chem.height]:x.h, [B.chem.usage]:x.u, [B.chem.refill]:x.r?{checked:"true"}:"", [B.chem.ini]:ini, [B.chem.com]:com}));
-      fileInBackground("chem", n);
-      return `Chemical entry #${n} saved (${rows.length}) · filing PDF…`;
+      const ids = [];
+      for (const x of rows) ids.push(await createItem(B.chem, `${cur.code} · ${d} · ${x.c}`, d, clean({[B.chem.time]:hourVal(t), [B.chem.chem]:x.c,
+        [B.chem.height]:x.h, [B.chem.usage]:x.u, [B.chem.refill]:x.r?{checked:"true"}:"", [B.chem.ini]:ini, [B.chem.com]:com})));
+      fileInBackground("chem", ids);
+      return `Chemical entry saved (${rows.length}) · filing PDF…`;
     });
   draw();
   $("#addc").onclick = () => { const v=val("newc"); if(!v) return; list.push(v); $("#newc").value=""; draw(); };
@@ -715,9 +744,8 @@ function formDip(){
     <label>Location</label><input id="loc" value="${esc(lastLoc||"Basin")}">
     ${tail()}<p class="muted">Record the reading later from this tower's screen.</p>`, async () => {
       const d=val("d"), t=val("t"); if(!d||!t) throw new Error("Sampling date and time are required");
-      const n = await nextEntry(B.dip);
-      await createItem(B.dip, `${cur.code} · ${d} ${t}`, d, clean({[B.dip.entry]:String(n), [B.dip.time]:hourVal(t), [B.dip.loc]:val("loc"), [B.dip.ini]:needInitials(), [B.dip.com]:val("com")}));
-      return `Dipslide #${n} sampled`;
+      await createItem(B.dip, `${cur.code} · ${d} ${t}`, d, clean({[B.dip.time]:hourVal(t), [B.dip.loc]:val("loc"), [B.dip.ini]:needInitials(), [B.dip.com]:val("com")}));
+      return `Dipslide sample saved`;
     }, "Save sample");
 }
 
@@ -731,8 +759,8 @@ function formDipRead(item){
       const prevCom = cv(item,B.dip.com) || ""; const add = val("com");
       const cols = clean({[B.dip.rdate]:{date:d}, [B.dip.rtime]:hourVal(t), [B.dip.result]:{label:res}, [B.dip.com]: add ? (prevCom? prevCom+"; "+add : add) : ""});
       await gql(`mutation($b:ID!,$i:ID!,$v:JSON!){ change_multiple_column_values(board_id:$b, item_id:$i, column_values:$v){id} }`, {b:String(B.dip.id), i:String(item.id), v:JSON.stringify(cols)});
-      const en = Number(cv(item,B.dip.entry)); if (en) fileInBackground("dip", en);
-      return `Dipslide reading saved (${res})${en ? " · filing PDF…" : ""}`;
+      fileInBackground("dip", [String(item.id)]);
+      return `Dipslide reading saved (${res}) · filing PDF…`;
     }, "Save reading");
   document.querySelectorAll("#res button").forEach(b=>b.onclick=()=>{ res=b.dataset.v; document.querySelectorAll("#res button").forEach(x=>x.classList.toggle("sel",x===b)); });
 }
@@ -744,12 +772,11 @@ function formChk(){
     ${tail()}`, async () => {
       const d=val("d"); if(!d) throw new Error("Date is required");
       const miss = B.chk.items.filter(([id])=>!ans[id]); if (miss.length) throw new Error(`Answer: ${miss[0][1]}`);
-      const n = await nextEntry(B.chk);
-      const cols = {[B.chk.entry]:String(n), [B.chk.ini]:needInitials()}; if (val("com")) cols[B.chk.com]=val("com");
+      const cols = {[B.chk.ini]:needInitials()}; if (val("com")) cols[B.chk.com]=val("com");
       for (const [id] of B.chk.items) cols[id] = {label:ans[id]};
-      await createItem(B.chk, `${cur.code} · ${d}`, d, cols);
-      fileInBackground("chk", n);
-      return `Checklist #${n} saved · filing PDF…`;
+      const id = await createItem(B.chk, `${cur.code} · ${d}`, d, cols);
+      fileInBackground("chk", [id]);
+      return `Routine monitoring saved · filing PDF…`;
     });
   document.querySelectorAll(".yn").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
     ans[g.dataset.id] = b.classList.contains("y") ? "Yes" : "No";
@@ -774,37 +801,43 @@ async function fetchAll(b, cols, T=cur){
 }
 const mdY = s => { if(!s) return ""; const [y,m,d]=s.split("-"); return `${m}/${d}/${y}`; };
 const h24 = t => { const m = /(\d+):(\d+)\s*(AM|PM)?/i.exec(t||""); if(!m) return t||""; let h=+m[1]; if(m[3]){ const pm=/pm/i.test(m[3]); if(pm&&h<12)h+=12; if(!pm&&h===12)h=0; } return `${pad(h)}:${m[2]}`; };
-const byEntry = (k) => (a,b) => (Number(cv(a,B[k].entry))||0)-(Number(cv(b,B[k].entry))||0) || cv(a,B[k].date).localeCompare(cv(b,B[k].date));
+/* Report order: oldest first by date, then time ("09:30 AM" or "14:00"), then order created — however late a reading was entered */
+const timeMins = t => { const m = String(t||"").match(/(\d{1,2}):(\d{2})\s*([AP]M)?/i); if (!m) return -1;
+  let h = +m[1] % (m[3] ? 12 : 24); if (m[3] && /p/i.test(m[3])) h += 12; return h*60 + (+m[2]); };
+const byEntry = (k) => (a,b) => cv(a,B[k].date).localeCompare(cv(b,B[k].date))
+  || (B[k].time ? timeMins(cv(a,B[k].time)) - timeMins(cv(b,B[k].time)) : 0)
+  || (Number(a.id) - Number(b.id));
 
-async function buildPdf(k, year, entryNo, T=cur){
+/* itemIds: build the PDF for just these rows (one saved entry); otherwise the whole year */
+async function buildPdf(k, year, itemIds, T=cur){
   const b = B[k]; const ids = Object.values(b).filter(v=>typeof v==="string" && /_/.test(v)); if (k==="chk") ids.push(...b.items.map(x=>x[0]));
-  const rows = (await fetchAll(b, ids, T)).filter(i=> entryNo != null ? String(Number(cv(i,b.entry))) === String(entryNo) : cv(i,b.date).startsWith(year)).sort(byEntry(k));
-  if (entryNo != null){ if (!rows.length) throw new Error(`Entry #${entryNo} not found yet`); year = cv(rows[0],b.date).slice(0,4); }
+  const rows = (await fetchAll(b, ids, T)).filter(i=> itemIds ? itemIds.includes(String(i.id)) : cv(i,b.date).startsWith(year)).sort(byEntry(k));
+  if (itemIds){ if (!rows.length) throw new Error("The new entry wasn't found yet"); year = cv(rows[0],b.date).slice(0,4); }
   let head, body, colStyles = {};
   if (k==="water"){
-    head = [["#","Date","Time","Conductivity\n(uS/cm)","pH","Temp\n(°F)","ORP\n(mV)","Free Cl\n(ppm)","Initials","Comments"]];
-    body = rows.map(i=>[cv(i,b.entry), mdY(cv(i,b.date)), h24(cv(i,b.time)), cv(i,b.cond), cv(i,b.ph), cv(i,b.temp), cv(i,b.orp), cv(i,b.fcl), cv(i,b.ini), cv(i,b.com)]);
-    colStyles = {9:{cellWidth:"auto", halign:"left"}};
+    head = [["Date","Time","Conductivity\n(uS/cm)","pH","Temp\n(°F)","ORP\n(mV)","Free Cl\n(ppm)","Initials","Comments"]];
+    body = rows.map(i=>[mdY(cv(i,b.date)), h24(cv(i,b.time)), cv(i,b.cond), cv(i,b.ph), cv(i,b.temp), cv(i,b.orp), cv(i,b.fcl), cv(i,b.ini), cv(i,b.com)]);
+    colStyles = {8:{cellWidth:"auto", halign:"left"}};
   } else if (k==="chem"){
     const chems = []; rows.forEach(i=>{ const c=cv(i,b.chem); if(c && !chems.includes(c)) chems.push(c); });
-    const groups = new Map(); rows.forEach(i=>{ const key = cv(i,b.entry)+"|"+cv(i,b.date); if(!groups.has(key)) groups.set(key, []); groups.get(key).push(i); });
-    head = [[{content:"#",rowSpan:2},{content:"Date",rowSpan:2},{content:"Time",rowSpan:2}, ...chems.map(c=>({content:c,colSpan:2})), {content:"Initials",rowSpan:2},{content:"Comments",rowSpan:2}],
+    const groups = new Map(); rows.forEach(i=>{ const key = cv(i,b.date)+"|"+cv(i,b.time); if(!groups.has(key)) groups.set(key, []); groups.get(key).push(i); });
+    head = [[{content:"Date",rowSpan:2},{content:"Time",rowSpan:2}, ...chems.map(c=>({content:c,colSpan:2})), {content:"Initials",rowSpan:2},{content:"Comments",rowSpan:2}],
             chems.flatMap(()=>["Tank Height\n(in)","Usage\n(in)"])];
     body = [...groups.values()].map(g=>{ const f=g[0]; const coms=[...new Set(g.map(i=>cv(i,b.com)).filter(Boolean))].join("; ");
-      return [cv(f,b.entry), mdY(cv(f,b.date)), h24(cv(f,b.time)),
+      return [mdY(cv(f,b.date)), h24(cv(f,b.time)),
         ...chems.flatMap(c=>{ const i=g.find(x=>cv(x,b.chem)===c); if(!i) return ["",""]; const refilled = i.column_values.find(x=>x.id===b.refill)?.checked;
           return [cv(i,b.height) + (refilled?" (R)":""), cv(i,b.usage) || (refilled?"refilled":"-")]; }),
         cv(f,b.ini), coms]; });
-    colStyles = {[3+chems.length*2+1]:{halign:"left"}};
+    colStyles = {[2+chems.length*2+1]:{halign:"left"}};
   } else if (k==="dip"){
-    head = [[{content:"#",rowSpan:2},{content:"Sampling",colSpan:3},{content:"Reading",colSpan:3},{content:"Initials",rowSpan:2},{content:"Comments",rowSpan:2}],
+    head = [[{content:"Sampling",colSpan:3},{content:"Reading",colSpan:3},{content:"Initials",rowSpan:2},{content:"Comments",rowSpan:2}],
             ["Date","Time","Location","Date","Time","Result\n(CFU/mL)"]];
-    body = rows.map(i=>[cv(i,b.entry), mdY(cv(i,b.date)), h24(cv(i,b.time)), cv(i,b.loc), mdY(cv(i,b.rdate)), h24(cv(i,b.rtime)), cv(i,b.result) || "pending", cv(i,b.ini), cv(i,b.com)]);
-    colStyles = {8:{halign:"left"}};
+    body = rows.map(i=>[mdY(cv(i,b.date)), h24(cv(i,b.time)), cv(i,b.loc), mdY(cv(i,b.rdate)), h24(cv(i,b.rtime)), cv(i,b.result) || "pending", cv(i,b.ini), cv(i,b.com)]);
+    colStyles = {7:{halign:"left"}};
   } else {
-    head = [["#","Date", ...b.items.map(x=>x[1]), "Initials","Comments"]];
-    body = rows.map(i=>[cv(i,b.entry), mdY(cv(i,b.date)), ...b.items.map(x=>cv(i,x[0])), cv(i,b.ini), cv(i,b.com)]);
-    colStyles = {[b.items.length+3]:{halign:"left", cellWidth:"auto"}}; b.items.forEach((x,n)=>colStyles[n+2]={cellWidth:68});
+    head = [["Date", ...b.items.map(x=>x[1]), "Initials","Comments"]];
+    body = rows.map(i=>[mdY(cv(i,b.date)), ...b.items.map(x=>cv(i,x[0])), cv(i,b.ini), cv(i,b.com)]);
+    colStyles = {[b.items.length+2]:{halign:"left", cellWidth:"auto"}}; b.items.forEach((x,n)=>colStyles[n+1]={cellWidth:68});
   }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:"landscape", unit:"pt", format:"letter"});
@@ -835,7 +868,7 @@ async function buildPdf(k, year, entryNo, T=cur){
   for (let p=1;p<=n;p++){ doc.setPage(p); doc.setFontSize(8); doc.setTextColor(120);
     doc.text(`Page ${p} of ${n}`, W-M, doc.internal.pageSize.getHeight()-18, {align:"right"}); }
   const lastDate = rows.length ? cv(rows[rows.length-1], b.date) : today();
-  const name = entryNo != null ? `${lastDate}-${T.code}-${DOCS.types[k]}.pdf` : `${year}-${T.code}-${PDF[k].file}.pdf`;
+  const name = itemIds ? `${lastDate}-${T.code}-${DOCS.types[k]}.pdf` : `${year}-${T.code}-${PDF[k].file}.pdf`;
   return {blob: doc.output("blob"), name, count: body.length, date: lastDate};
 }
 
@@ -854,10 +887,38 @@ function renderPdfView(k){
       $("#pv").innerHTML = `<div class="card"><b>${esc(r.name)}</b><div class="muted">${r.count} entr${r.count===1?"y":"ies"}</div>
         <div class="row2" style="margin-top:10px"><a class="primary" style="margin:0;text-align:center;text-decoration:none" href="${pdfUrl}" download="${esc(r.name)}">⬇ Download</a>
         <a class="primary" style="margin:0;text-align:center;text-decoration:none;background:#fff;color:#0b5394;border:2px solid #0b5394" href="${pdfUrl}" target="_blank" rel="noopener">Open full screen</a></div>
-        <iframe src="${pdfUrl}" style="width:100%;height:70vh;border:1px solid #e1e4ec;border-radius:8px;margin-top:12px"></iframe></div>`;
+        <div id="pages" class="pages"><p class="muted">Drawing pages…</p></div></div>`;
+      drawPages($("#pages"), r.blob);
     }catch(e){ $("#pv").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
   };
   $("#go").onclick = show; $("#yr").onchange = show; show();
+}
+
+/* Draw the PDF pages as images with pdf.js (browsers won't show a PDF inside the monday frame) */
+let pdfjsLib = null;
+async function drawPages(box, blob){
+  try{
+    if (!pdfjsLib){
+      pdfjsLib = await import(new URL("./pdf.min.js", location.href).href);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("./pdf.worker.min.js", location.href).href;
+    }
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+    box.innerHTML = "";
+    const w = Math.max(280, box.clientWidth - 2);
+    for (let n = 1; n <= doc.numPages; n++){
+      const page = await doc.getPage(n);
+      const base = page.getViewport({ scale: 1 });
+      const ratio = window.devicePixelRatio || 1;
+      const vp = page.getViewport({ scale: (w / base.width) * ratio });
+      const c = document.createElement("canvas");
+      c.width = vp.width; c.height = vp.height; c.style.width = w + "px";
+      box.appendChild(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    }
+  }catch(e){
+    console.warn("pdf.js preview failed", e);
+    box.innerHTML = `<iframe src="${pdfUrl}" style="width:100%;height:70vh;border:0"></iframe>`;
+  }
 }
 
 /* ---------- File each new entry as a PDF on Compliance Documents ---------- */
@@ -911,14 +972,14 @@ async function attachFile(itemId, blob, name){
 }
 /* Build the PDF for one entry, create its Compliance Documents row (Audited) and attach the PDF.
    The save-to-Dropbox scenario then files it in the tower's folder. */
-async function fileEntryPdf(k, entryNo, T){
+async function fileEntryPdf(k, itemIds, T){
   {
-    const pdf = await buildPdf(k, "", entryNo, T);
+    const pdf = await buildPdf(k, "", itemIds, T);
     const date = pdf.date, year = date.slice(0,4), type = DOCS.types[k];
     const name = `${date}-${T.code}-${type}`;
     const vals = {
       [DOCS.tower]:{item_ids:[Number(T.id)]}, [DOCS.code]:T.code, [DOCS.type]:{labels:[type]}, [DOCS.date]:{date},
-      [DOCS.freq]:{labels:[DOCS.freqs[k]]}, [DOCS.desc]:`Entry #${entryNo} · created by ${DOCS.marker}`, [DOCS.audit]:{label:"Audited"},
+      [DOCS.freq]:{labels:[DOCS.freqs[k]]}, [DOCS.desc]:`Created by ${DOCS.marker}`, [DOCS.audit]:{label:"Audited"},
       ...(T.folder ? {[DOCS.folder]: `${T.folder}/${year}/${await folderName(k, T)}`} : {})
     };
     const g = await docGroup(year);
@@ -928,9 +989,9 @@ async function fileEntryPdf(k, entryNo, T){
     return name;
   }
 }
-function fileInBackground(k, entryNo){
+function fileInBackground(k, itemIds){
   const tower = cur;
-  fileEntryPdf(k, entryNo, tower).then(n => toast(`📄 PDF filed: ${n}`)).catch(e => toast(`Entry saved, but the PDF wasn't filed: ${e.message}`));
+  fileEntryPdf(k, itemIds, tower).then(n => toast(`📄 PDF filed: ${n}`)).catch(e => toast(`Entry saved, but the PDF wasn't filed: ${e.message}`));
 }
 
 const OAUTH = {client:"2b5119bf8e31d6df5e3851afacc0baa6", redirect:"https://steveacqua.github.io/CTlogging/", hook:"https://hook.us2.make.com/4kvoqkbhjsbinxty2injel95ejfp581n"};
