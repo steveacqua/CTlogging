@@ -854,7 +854,7 @@ async function buildPdf(k, year, itemIds, T=cur){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:"landscape", unit:"pt", format:"letter"});
   const W = doc.internal.pageSize.getWidth(), M = 36;
-  const info = [["Year", year], ["Responsible Person", T.resp], ["System Name", T.sys], ["Site", T.site||T.name],
+  const info = [["Year", year], ["Responsible Person", T.resp], ["Equipment Name", T.sys], ["Site", T.site||T.name],
                 ["Address", T.addr], ["Equipment ID", T.equip], ["System ID", T.sysid], ["Tower Code", T.code]];
   const header = () => {
     doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(11,83,148); doc.text(PDF[k].title, M, 40);
