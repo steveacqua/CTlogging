@@ -596,7 +596,7 @@ async function loadLast(){
   const d = await gql(`query{
     ${part("water",B.water,10,[B.water.date,B.water.time,B.water.cond,B.water.ph,B.water.temp,B.water.orp,B.water.fcl])}
     ${part("chem",B.chem,30,[B.chem.date,B.chem.time,B.chem.chem,B.chem.height])}
-    ${part("dip",B.dip,15,[B.dip.date,B.dip.time,B.dip.loc,B.dip.rdate,B.dip.result])}
+    ${part("dip",B.dip,15,[B.dip.date,B.dip.time,B.dip.loc,B.dip.rdate,B.dip.rtime,B.dip.result])}
     ${part("chk",B.chk,5,[B.chk.date])}
   }`);
   for (const k of ["water","chem","dip","chk"]) last[k] = d[k][0].items_page.items.slice().sort(newestFirst(k));
@@ -722,7 +722,7 @@ function formChem(){
       h.oninput=calc; r.onchange=calc; u.oninput=()=>u.dataset.touched=1;
     });
   };
-  shell(B.chem.label, `${dtFields()}<div id="chems"></div>
+  shell(B.chem.label, `${(()=>{const L=last.chem[0]; return dtFields("Date","Time",true,"", L?cv(L,B.chem.date):"", L?cv(L,B.chem.time):"");})()}<div id="chems"></div>
     ${tail()}`, async () => {
       const d=val("d"), t=val("t"); if(!d||!t) throw new Error("Date and time are required");
       const ini = needInitials(), com = val("com");
@@ -748,7 +748,7 @@ function formDip(){
       ${pending.map(p=>`<div class="pendrow"><span>Sampled ${esc(cv(p,B.dip.date))} ${esc(cv(p,B.dip.time))} · ${esc(cv(p,B.dip.loc))}</span>
         <button class="primary" data-read2="${p.id}">Record reading</button></div>`).join("")}</div>
       <h4 style="margin:16px 0 4px">New sample</h4>` : `<p class="muted" style="margin:8px 0 0">Step 1: record the sample now. Step 2: when the slide is read (usually 48 hours later), open 🧫 Dipslide Testing again and tap <b>Record reading</b> to enter the result.</p>`}
-    ${dtFields("Sampling date","Sampling time")}
+    ${(()=>{const L=last.dip[0]; return dtFields("Sampling date","Sampling time",true,"", L?cv(L,B.dip.date):"", L?cv(L,B.dip.time):"");})()}
     <label>Location</label><input id="loc" value="${esc(lastLoc||"Basin")}">
     ${tail()}<p class="muted">After saving, the sample shows under “Waiting to be read” here and on the tower screen until you record its result.</p>`, async () => {
       const d=val("d"), t=val("t"); if(!d||!t) throw new Error("Sampling date and time are required");
@@ -761,8 +761,8 @@ function formDip(){
 function formDipRead(item){
   let res = "";
   shell("🧫 Dipslide reading", `<p class="muted" style="margin-top:8px">Sampled ${esc(cv(item,B.dip.date))} ${esc(cv(item,B.dip.time))} · ${esc(cv(item,B.dip.loc))}</p>
-    ${dtFields("Reading date","Reading time",true,"r")}
-    <label>Result (CFU/mL)</label><div class="chips" id="res">${RESULTS.map(r=>`<button data-v="${r}" class="${/^10\^[456]/.test(r)?"hi":""}">${r.replace("^","<sup>").replace(/(\d|\+)$/,"$1</sup>")}</button>`).join("")}</div>
+    ${(()=>{const R=last.dip.filter(i=>cv(i,B.dip.rdate)).sort((a,b)=>cv(b,B.dip.rdate).localeCompare(cv(a,B.dip.rdate)))[0]; return dtFields("Reading date","Reading time",true,"r", R?cv(R,B.dip.rdate):"", R?cv(R,B.dip.rtime):"");})()}
+    <label>Result (CFU/mL) ${(()=>{const R=last.dip.filter(i=>cv(i,B.dip.rdate)&&cv(i,B.dip.result)).sort((a,b)=>cv(b,B.dip.rdate).localeCompare(cv(a,B.dip.rdate)))[0]; return R?`<span class="hint">last ${esc(cv(R,B.dip.result))}</span>`:"";})()}</label><div class="chips" id="res">${RESULTS.map(r=>`<button data-v="${r}" class="${/^10\^[456]/.test(r)?"hi":""}">${r.replace("^","<sup>").replace(/(\d|\+)$/,"$1</sup>")}</button>`).join("")}</div>
     <label>Comments <span class="hint">(added to the sample's comments)</span></label><textarea id="com"></textarea>`, async () => {
       const d=val("rd"), t=val("rt"); if(!d||!t) throw new Error("Reading date and time are required"); if(!res) throw new Error("Pick a result");
       const prevCom = cv(item,B.dip.com) || ""; const add = val("com");
@@ -776,7 +776,7 @@ function formDipRead(item){
 
 function formChk(){
   const ans = {};
-  shell(B.chk.label, `${dtFields("Date","",false)}
+  shell(B.chk.label, `${dtFields("Date","",false,"", last.chk[0]?cv(last.chk[0],B.chk.date):"")}
     ${B.chk.items.map(([id,l])=>`<label>${esc(l)}</label><div class="yn" data-id="${id}"><button class="y">Yes</button><button class="n">No</button></div>`).join("")}
     ${tail()}`, async () => {
       const d=val("d"); if(!d) throw new Error("Date is required");
