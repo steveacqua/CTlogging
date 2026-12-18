@@ -527,7 +527,15 @@ async function gql(query, variables){
     }
   }
   else {
-    const res = await fetch("https://api.monday.com/v2", {method:"POST", headers:{"Content-Type":"application/json", "Authorization":getToken(), "API-Version":API_VERSION}, body:JSON.stringify({query, variables})});
+    const opts = {method:"POST", headers:{"Content-Type":"application/json", "Authorization":getToken(), "API-Version":API_VERSION}, body:JSON.stringify({query, variables})};
+    let res;
+    try { res = await fetch("https://api.monday.com/v2", opts); }
+    catch(e1){
+      // Safari reports any network/CORS failure as "Load failed" (including a rejected token whose reply has no CORS headers). Retry once.
+      await new Promise(ok=>setTimeout(ok, 1500));
+      try { res = await fetch("https://api.monday.com/v2", opts); }
+      catch(e2){ const e = new Error("Couldn't reach monday (" + (e2.message||"network error") + ")."); e.network = true; throw e; }
+    }
     if (res.status===401 || res.status===403) { store.set("techMondayToken",""); throw new Error("Your monday token was rejected. Reload and connect again."); }
     r = await res.json();
     if (r.error_message) throw new Error(r.error_message);
@@ -551,7 +559,15 @@ async function init(){
     $("#ini").textContent = me.initials;
     const lastT = store.get("techLastTower"); const t = towers.find(x=>x.id===lastT);
     renderList();
-  }catch(e){ $("#app").innerHTML = `<div class="banner err">Couldn't load towers: ${esc(e.message)}</div>`; }
+  }catch(e){
+    const canRelogin = !IN_MONDAY;
+    $("#app").innerHTML = `<div class="banner err">Couldn't load towers: ${esc(e.message)}</div>
+      <div class="card"><p class="muted">${e.network ? "Check the phone's signal or Wi-Fi and try again. If it keeps failing, your monday login may have expired — log in again." : "Try again, or log in again."}</p>
+      <button class="primary" id="retry">Try again</button>
+      ${canRelogin ? `<button id="relog" style="margin-top:10px;width:100%">Log in again</button>` : ""}</div>`;
+    $("#retry").onclick = () => { $("#app").innerHTML = `<p class="muted">Loading…</p>`; init(); };
+    if (canRelogin) $("#relog").onclick = () => { store.set("techMondayToken",""); setup(); };
+  }
 }
 const isOn = t => /online|year/i.test(t.season) ? 1 : 0;
 
